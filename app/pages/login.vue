@@ -132,13 +132,20 @@
           <button @click="fillMockData" class="text-blue-600 font-bold hover:underline cursor-pointer">Thử ngay</button>
         </div>
 
+        <div class="mt-3 text-center">
+          <NuxtLink to="/admin/login" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-blue-600 transition">
+            <Shield :size="14" />
+            Đăng nhập với quyền Admin
+          </NuxtLink>
+        </div>
+
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { Mail, Lock, Eye, EyeOff, LogIn, Sparkles, AlertCircle, Loader2, ArrowLeft } from '@lucide/vue'
+import { Mail, Lock, Eye, EyeOff, LogIn, Sparkles, AlertCircle, Loader2, ArrowLeft, Shield } from '@lucide/vue'
 import { ref } from 'vue'
 
 // Tắt Layout mặc định (ẩn Header & Footer)

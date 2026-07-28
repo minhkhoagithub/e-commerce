@@ -1,5 +1,5 @@
-import { productStore } from '~~/server/ultils/product-store'
+import { productStore } from '#server/utils/product-store'
 
 export default defineEventHandler(() => {
-  return productStore.product
+  return productStore.products
 })

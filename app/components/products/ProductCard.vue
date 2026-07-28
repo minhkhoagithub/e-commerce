@@ -1,91 +1,106 @@
+<script lang="ts" setup>
+import { ArrowRight, ShoppingCart } from 'lucide-vue-next'
+import type { Product } from '#shared/types/product'
+import { formatCurrency } from '~/utils/currency'
+
+const props = defineProps<{
+  product: Product
+}>()
+
+const emit = defineEmits<{
+  addToCart: [product: Product]
+}>()
+</script>
+
 <template>
-  <div
-    v-if="product"
-    class="group relative bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col overflow-hidden cursor-pointer"
+  <article
+    class="group relative flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
   >
-    <!-- Container Hình ảnh -->
-    <div class="relative w-full h-52 bg-slate-50 overflow-hidden flex-shrink-0">
+    <!-- Image -->
+    <NuxtLink
+      :to="`/products/${product.id}`"
+      class="relative aspect-[4/3] sm:aspect-square overflow-hidden bg-slate-100"
+    >
       <img
         :src="product.image"
         :alt="product.name"
-        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+        class="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+        loading="lazy"
       />
 
-      <!-- Gradient overlay luôn show từ dưới -->
-      <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+      <!-- Overlay on hover -->
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-sm:hidden"
+      />
 
-      <!-- Badge danh mục (trên trái) -->
-      <span class="absolute top-3 left-3 text-[11px] font-bold text-blue-700 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm border border-blue-100">
+      <!-- Category badge -->
+      <span
+        class="absolute left-2 sm:left-3 top-2 sm:top-3 rounded-full bg-white/90 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm"
+      >
         {{ product.category }}
       </span>
 
-      <!-- Badge tồn kho (trên phải) -->
+      <!-- Stock badge -->
       <span
-        class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm backdrop-blur-sm"
-        :class="product.quantity > 0 ? 'bg-emerald-500/90 text-white' : 'bg-rose-500/90 text-white'"
+        v-if="product.quantity > 0"
+        class="absolute right-2 sm:right-3 top-2 sm:top-3 rounded-full bg-emerald-500 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-white shadow-sm"
       >
-        {{ product.quantity > 0 ? `Còn ${product.quantity}` : 'Hết hàng' }}
+        Còn hàng
       </span>
+      <span
+        v-else
+        class="absolute right-2 sm:right-3 top-2 sm:top-3 rounded-full bg-rose-500 px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-white shadow-sm"
+      >
+        Hết hàng
+      </span>
+    </NuxtLink>
 
-      <!-- HOVER OVERLAY: Slide up từ dưới khi hover -->
-      <div class="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out p-3">
-        <button
-          class="w-full py-2.5 bg-[#203754] hover:bg-blue-600 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg transition-colors"
-          :disabled="product.quantity === 0"
-          :class="product.quantity === 0 ? 'opacity-60 cursor-not-allowed' : ''"
+    <!-- Content -->
+    <div class="flex flex-1 flex-col p-3 sm:p-5">
+      <!-- Name -->
+      <NuxtLink
+        :to="`/products/${product.id}`"
+        class="mb-1"
+      >
+        <h3
+          class="line-clamp-1 text-sm sm:text-base font-semibold text-slate-900 transition-colors hover:text-blue-600"
         >
-          <ShoppingCart class="w-4 h-4" />
-          <span>{{ product.quantity > 0 ? 'Thêm vào giỏ hàng' : 'Hết hàng' }}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Nội dung phía dưới ảnh -->
-    <div class="p-4 flex flex-col flex-1 justify-between">
-      <div>
-        <!-- Rating stars (static demo) -->
-        <div class="flex items-center gap-1 mb-2">
-          <Star v-for="i in 5" :key="i" class="w-3.5 h-3.5" :class="i <= 4 ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'" />
-          <span class="text-[11px] text-slate-400 ml-1">(4.8)</span>
-        </div>
-
-        <!-- Tên sản phẩm -->
-        <h3 class="font-bold text-slate-800 text-sm group-hover:text-blue-600 transition-colors line-clamp-1">
           {{ product.name }}
         </h3>
+      </NuxtLink>
 
-        <!-- Mô tả -->
-        <p class="text-slate-400 text-xs line-clamp-2 mt-1 leading-relaxed">
-          {{ product.description }}
-        </p>
-      </div>
+      <!-- Description -->
+      <p class="mb-3 sm:mb-4 line-clamp-2 min-h-0 sm:min-h-10 text-xs sm:text-sm leading-5 text-slate-500">
+        {{ product.description }}
+      </p>
 
-      <!-- Giá & Nút chi tiết -->
-      <div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-100">
-        <div>
-          <span class="text-[10px] text-slate-400 uppercase tracking-wider font-medium block">Giá bán</span>
-          <span class="text-base font-extrabold text-[#203754]">
-            {{ product.price ? product.price.toLocaleString('vi-VN') : 0 }}đ
-          </span>
-        </div>
+      <!-- Spacer -->
+      <div class="mt-auto" />
+
+      <!-- Price -->
+      <p class="mb-3 sm:mb-4 text-base sm:text-xl font-bold text-rose-600">
+        {{ formatCurrency(product.price) }}
+      </p>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-slate-900 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200"
+          @click="emit('addToCart', product)"
+        >
+          <ShoppingCart :size="16" />
+          <span class="sm:hidden">Giỏ</span>
+          <span class="hidden sm:inline">Thêm vào giỏ</span>
+        </button>
 
         <NuxtLink
           :to="`/products/${product.id}`"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-[#203754] text-slate-600 hover:text-white text-xs font-semibold rounded-xl transition-all duration-200 shadow-sm group/btn"
+          class="flex items-center justify-center rounded-xl border border-slate-300 p-2 sm:px-3 sm:py-2.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
         >
-          <span>Chi tiết</span>
-          <ArrowRight class="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+          <ArrowRight :size="16" />
         </NuxtLink>
       </div>
     </div>
-  </div>
+  </article>
 </template>
-
-<script lang="ts" setup>
-import { ArrowRight, Star, ShoppingCart } from '@lucide/vue'
-import type { Product } from '~~/shared/types/product'
-
-defineProps<{
-  product: Product
-}>()
-</script>
